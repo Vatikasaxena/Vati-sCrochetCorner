@@ -13,7 +13,9 @@ export const BRAND = {
     "Hi! I am interested in ordering from Vati's Crochet Corner. Please share more details.",
 };
 
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+export const API_BASE = String(import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
 
 export function formatINR(amount) {
   const num = Number(amount || 0);

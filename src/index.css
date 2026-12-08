@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: #FFFBFF;
+    color: #39313F;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+/* Signature Lavender Aesthetics */
+.lavender-hero-gradient {
+  background: radial-gradient(circle at top right, rgba(230, 217, 245, 0.85), transparent 55%),
+    radial-gradient(circle at bottom left, rgba(182, 154, 216, 0.25), transparent 50%),
+    linear-gradient(135deg, #FFFBFF 0%, #F7F0FD 50%, #EFE4FA 100%);
+}
+
+.lavender-band-gradient {
+  background: linear-gradient(120deg, #F8F2FD 0%, #E6D9F5 52%, #F6EEFC 100%);
+}
+
+.studio-frame-lavender {
+  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F5ECFC 72%, #E6D9F5 100%);
+}
+
+.studio-frame-white {
+  background: radial-gradient(circle at 50% 40%, #FFFFFF 45%, #FAF6FF 100%);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s ease-out both;
+}

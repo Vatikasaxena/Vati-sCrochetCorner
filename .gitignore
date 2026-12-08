@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment & Credential Files (NEVER commit .env, .env.example, or secrets)
+.env
+.env.*
+.env.example
+*.env
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+credentials*.json
+
+# Production Build Output & Cache
+dist/
+dist-ssr/
+.vite/
+
+# Logs & Editor / OS Files
+*.log
+npm-debug.log*
+*.local
+.DS_Store
+Thumbs.db

@@ -85,14 +85,24 @@ export default function ProductDetailsPage() {
     );
   }
 
-  const images = product.images || [];
-  const activeImage = images[activeImageIndex] || null;
-  const activeImageUrl = activeImage ? resolveImageUrl(activeImage.image_url) : null;
+  const allImages = product.images || [];
+  const activeVariant =
+    product.variants?.find((v) => Number(v.id) === Number(selectedVariantId)) || null;
+  const displayedImages = activeVariant
+    ? [
+        ...allImages.filter((img) => Number(img.variant_id) === Number(activeVariant.id)),
+        ...allImages.filter((img) => !img.variant_id),
+      ]
+    : allImages;
+  const activeImage = displayedImages[activeImageIndex] || displayedImages[0] || null;
+  const activeImageUrl = activeImage
+    ? resolveImageUrl(activeImage.image_url)
+    : activeVariant?.image_url
+      ? resolveImageUrl(activeVariant.image_url)
+      : null;
   const frameClass =
     activeImage?.display_style === 'white-bg' ? 'studio-frame-white' : 'studio-frame-lavender';
 
-  const activeVariant =
-    product.variants?.find((v) => Number(v.id) === Number(selectedVariantId)) || null;
   const maxStock = activeVariant
     ? Math.max(
         0,
@@ -114,18 +124,12 @@ export default function ProductDetailsPage() {
   const handleSelectVariant = (v) => {
     setSelectedColor(v.color_name);
     setSelectedVariantId(v.id);
+    setActiveImageIndex(0);
     const vStock = Math.max(
       0,
       Math.min(Number(product.stock_quantity || 0), Number(v.stock_quantity ?? product.stock_quantity ?? 0))
     );
     if (vStock > 0) setQuantity((q) => Math.min(q, vStock));
-    const linkedIdx = images.findIndex((img) => Number(img.variant_id) === Number(v.id));
-    if (linkedIdx >= 0) {
-      setActiveImageIndex(linkedIdx);
-    } else if (v.image_url) {
-      const urlIdx = images.findIndex((img) => img.image_url === v.image_url);
-      if (urlIdx >= 0) setActiveImageIndex(urlIdx);
-    }
   };
 
   const productUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -229,9 +233,9 @@ export default function ProductDetailsPage() {
             )}
           </div>
 
-          {images.length > 1 && (
+          {displayedImages.length > 1 && (
             <div className="flex flex-wrap gap-3">
-              {images.map((img, idx) => (
+              {displayedImages.map((img, idx) => (
                 <button
                   key={img.id}
                   type="button"
@@ -309,7 +313,6 @@ export default function ProductDetailsPage() {
               <div className="flex flex-wrap gap-2.5">
                 {product.variants.map((v) => {
                   const active = selectedVariantId ? selectedVariantId === v.id : selectedColor === v.color_name;
-                  const vPrice = Number(v.price_override_inr || 0);
                   const vOut = v.is_available === false || Number(v.stock_quantity ?? 1) <= 0;
 
                   return (
@@ -330,7 +333,6 @@ export default function ProductDetailsPage() {
                       <span>
                         {v.color_name}
                         {v.size_label ? ` (${v.size_label})` : ''}
-                        {vPrice > 0 ? ` • ${formatINR(vPrice)}` : ''}
                       </span>
                     </button>
                   );

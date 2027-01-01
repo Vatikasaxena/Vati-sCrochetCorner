@@ -9,7 +9,11 @@ export default function ProductCard({ product }) {
   const navigate = useNavigate();
 
   const primaryImage =
-    product.images?.find((img) => img.is_primary) || product.images?.[0] || null;
+    product.images?.find((img) => img.is_primary && !img.variant_id) ||
+    product.images?.find((img) => !img.variant_id) ||
+    product.images?.find((img) => img.is_primary) ||
+    product.images?.[0] ||
+    null;
   const imageUrl = primaryImage ? resolveImageUrl(primaryImage.image_url) : null;
   const frameClass =
     primaryImage?.display_style === 'white-bg' ? 'studio-frame-white' : 'studio-frame-lavender';

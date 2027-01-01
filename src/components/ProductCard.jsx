@@ -15,10 +15,19 @@ export default function ProductCard({ product }) {
     primaryImage?.display_style === 'white-bg' ? 'studio-frame-white' : 'studio-frame-lavender';
 
   const variants = product.variants || [];
+  const defaultVariant = variants[0] || null;
+  const defaultVariantPrice = Number(defaultVariant?.price_override_inr || 0);
   const inStock = product.is_available && Number(product.stock_quantity) > 0;
   const mrp = Number(product.mrp_inr || product.compare_at_price_inr || 0);
-  const price = Number(product.price_inr || 0);
+  const price = defaultVariantPrice > 0 ? defaultVariantPrice : Number(product.price_inr || 0);
   const discountPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+
+  const variantLinkedImage = defaultVariant
+    ? product.images?.find((img) => Number(img.variant_id) === Number(defaultVariant.id)) ||
+      (defaultVariant.image_url ? { image_url: defaultVariant.image_url } : null)
+    : null;
+  const displayImage = variantLinkedImage || primaryImage;
+  const displayImageUrl = displayImage ? resolveImageUrl(displayImage.image_url) : imageUrl;
 
   const handleAddToCart = async (e) => {
     e.preventDefault();
@@ -43,10 +52,10 @@ export default function ProductCard({ product }) {
   return (
     <article className="group bg-white rounded-3xl border border-[#E6D9F5] shadow-card hover:shadow-lavender transition-all duration-300 overflow-hidden flex flex-col">
       <Link to={`/product/${product.slug}`} className={`relative aspect-[4/4] overflow-hidden ${frameClass}`}>
-        {imageUrl ? (
+        {displayImageUrl ? (
           <img
-            src={imageUrl}
-            alt={primaryImage?.alt_text || `${product.name} handmade crochet`}
+            src={displayImageUrl}
+            alt={displayImage?.alt_text || primaryImage?.alt_text || `${product.name} handmade crochet`}
             loading="lazy"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />

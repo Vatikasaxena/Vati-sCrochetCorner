@@ -27,8 +27,7 @@ export default function ProductCard({ product }) {
   const discountPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   const variantLinkedImage = defaultVariant
-    ? product.images?.find((img) => Number(img.variant_id) === Number(defaultVariant.id)) ||
-      (defaultVariant.image_url ? { image_url: defaultVariant.image_url } : null)
+    ? product.images?.find((img) => Number(img.variant_id) === Number(defaultVariant.id)) || null
     : null;
   const displayImage = variantLinkedImage || primaryImage;
   const displayImageUrl = displayImage ? resolveImageUrl(displayImage.image_url) : imageUrl;

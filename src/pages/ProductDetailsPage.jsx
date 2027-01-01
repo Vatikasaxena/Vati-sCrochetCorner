@@ -95,11 +95,7 @@ export default function ProductDetailsPage() {
       ]
     : allImages;
   const activeImage = displayedImages[activeImageIndex] || displayedImages[0] || null;
-  const activeImageUrl = activeImage
-    ? resolveImageUrl(activeImage.image_url)
-    : activeVariant?.image_url
-      ? resolveImageUrl(activeVariant.image_url)
-      : null;
+  const activeImageUrl = activeImage ? resolveImageUrl(activeImage.image_url) : null;
   const frameClass =
     activeImage?.display_style === 'white-bg' ? 'studio-frame-white' : 'studio-frame-lavender';
 

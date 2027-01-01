@@ -35,8 +35,19 @@ const EMPTY_FORM = {
   is_best_seller: false,
   is_new_arrival: true,
   allow_customization: true,
-  variantsText: '',
+  variants: [],
 };
+
+const createEmptyVariant = (defaultStock = 10) => ({
+  id: null,
+  color_name: '',
+  color_hex: '#B69AD8',
+  size_label: '',
+  price_override_inr: '',
+  image_url: '',
+  stock_quantity: defaultStock,
+  is_available: true,
+});
 
 export default function AdminProductsTab({
   products,
@@ -52,46 +63,58 @@ export default function AdminProductsTab({
   const [form, setForm] = useState(EMPTY_FORM);
   const [photoModalProduct, setPhotoModalProduct] = useState(null);
   const [uploadStyle, setUploadStyle] = useState('lavender-bg');
+  const [uploadVariantId, setUploadVariantId] = useState('');
   const [uploading, setUploading] = useState(false);
 
   const [stockModalProduct, setStockModalProduct] = useState(null);
   const [stockDelta, setStockDelta] = useState('5');
   const [stockNote, setStockNote] = useState('');
 
-  const parseVariantsText = (txt) =>
-    String(txt || '')
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .map((part) => {
-        const [nameAndSize, hex] = part.split(':').map((s) => s.trim());
-        const [colorName, sizeLabel] = (nameAndSize || '').split('|').map((s) => s.trim());
-        return {
-          color_name: colorName,
-          size_label: sizeLabel || null,
-          color_hex: hex || '#B69AD8',
-          stock_quantity: 10,
-        };
-      })
-      .filter((v) => v.color_name);
+  const updateVariantField = (idx, field, value) => {
+    setForm((prev) => ({
+      ...prev,
+      variants: prev.variants.map((v, i) => (i === idx ? { ...v, [field]: value } : v)),
+    }));
+  };
+
+  const addVariantRow = () => {
+    setForm((prev) => ({
+      ...prev,
+      variants: [...prev.variants, createEmptyVariant(prev.stock_quantity || 10)],
+    }));
+  };
+
+  const removeVariantRow = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      variants: prev.variants.filter((_, i) => i !== idx),
+    }));
+  };
 
   const openCreate = () => {
     setForm({
       ...EMPTY_FORM,
       sku: `VCC-${String(products.length + 1).padStart(4, '0')}`,
       category_id: categories[0]?.id || '',
+      variants: [],
     });
     setModalOpen(true);
   };
 
   const openEdit = (prod) => {
-    const variantsText = (prod.variants || [])
-      .map((v) =>
-        v.size_label
-          ? `${v.color_name}|${v.size_label}:${v.color_hex || '#B69AD8'}`
-          : `${v.color_name}:${v.color_hex || '#B69AD8'}`
-      )
-      .join(', ');
+    const variants = (prod.variants || []).map((v) => ({
+      id: v.id,
+      color_name: v.color_name || '',
+      color_hex: v.color_hex || '#B69AD8',
+      size_label: v.size_label || '',
+      price_override_inr:
+        v.price_override_inr !== null && v.price_override_inr !== undefined
+          ? String(v.price_override_inr)
+          : '',
+      image_url: v.image_url || '',
+      stock_quantity: v.stock_quantity ?? prod.stock_quantity ?? 10,
+      is_available: v.is_available !== false,
+    }));
     setForm({
       id: prod.id,
       sku: prod.sku || '',
@@ -115,7 +138,7 @@ export default function AdminProductsTab({
       is_best_seller: prod.is_best_seller,
       is_new_arrival: prod.is_new_arrival,
       allow_customization: prod.allow_customization,
-      variantsText,
+      variants,
     });
     setModalOpen(true);
   };
@@ -123,6 +146,22 @@ export default function AdminProductsTab({
   const handleSaveProduct = async (e) => {
     e.preventDefault();
     try {
+      const cleanedVariants = (form.variants || [])
+        .map((v) => ({
+          ...(v.id ? { id: v.id } : {}),
+          color_name: String(v.color_name || '').trim(),
+          color_hex: v.color_hex || '#B69AD8',
+          size_label: String(v.size_label || '').trim() || null,
+          price_override_inr:
+            v.price_override_inr === '' || v.price_override_inr === null
+              ? null
+              : Number(v.price_override_inr),
+          image_url: String(v.image_url || '').trim() || null,
+          stock_quantity: Number(v.stock_quantity ?? form.stock_quantity ?? 10),
+          is_available: v.is_available !== false,
+        }))
+        .filter((v) => v.color_name);
+
       const payload = {
         ...form,
         mrp_inr: form.mrp_inr === '' ? null : form.mrp_inr,
@@ -133,7 +172,7 @@ export default function AdminProductsTab({
         short_description: form.short_description.trim() || null,
         material: form.material.trim() || null,
         care_instructions: form.care_instructions.trim() || null,
-        variants: parseVariantsText(form.variantsText),
+        variants: cleanedVariants,
       };
       if (form.id) {
         await apiRequest(`/api/admin/products/${form.id}`, {
@@ -191,6 +230,9 @@ export default function AdminProductsTab({
     try {
       const fd = new FormData();
       fd.append('display_style', uploadStyle);
+      if (uploadVariantId) {
+        fd.append('variant_id', uploadVariantId);
+      }
       Array.from(files).forEach((f) => fd.append('images', f));
       await apiRequest(`/api/admin/products/${photoModalProduct.id}/images`, {
         method: 'POST',
@@ -358,7 +400,10 @@ export default function AdminProductsTab({
                       <td className="py-3 text-right space-x-1.5 whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => setPhotoModalProduct(prod)}
+                          onClick={() => {
+                            setUploadVariantId('');
+                            setPhotoModalProduct(prod);
+                          }}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#F4EEFB] text-[#76529C] text-xs font-semibold"
                         >
                           <Upload className="w-3.5 h-3.5" /> Photos
@@ -594,20 +639,102 @@ export default function AdminProductsTab({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold mb-1">
-                  Colour / Size Variants{' '}
-                  <span className="font-normal text-[#6E6278]">
-                    (Optional — Name:#Hex or Name|Size:#Hex, comma-separated)
-                  </span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Pastel Lavender:#B69AD8, Lilac|Large:#E6D9F5 (leave blank if single/standard)"
-                  value={form.variantsText}
-                  onChange={(e) => setForm({ ...form, variantsText: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E6D9F5] bg-[#FAF6FF] text-sm"
-                />
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold">
+                    Colour / Size Variants &amp; Prices{' '}
+                    <span className="font-normal text-[#6E6278]">
+                      (Optional — leave price blank to use base price)
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={addVariantRow}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F4EEFB] hover:bg-[#E6D9F5] text-[#76529C] text-xs font-semibold"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Variant
+                  </button>
+                </div>
+
+                {form.variants.length === 0 ? (
+                  <p className="text-[11px] text-[#6E6278] px-3 py-2 rounded-xl bg-[#FAF6FF] border border-dashed border-[#E6D9F5]">
+                    No variants added yet. Click &ldquo;Add Variant&rdquo; to set different colours,
+                    sizes, prices, and stock — then upload/assign a photo per variant via the{' '}
+                    <strong>Photos</strong> button.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {form.variants.map((v, idx) => (
+                      <div
+                        key={v.id || `new-${idx}`}
+                        className="grid grid-cols-12 gap-2 items-center p-2.5 rounded-2xl bg-[#FAF6FF] border border-[#E6D9F5]"
+                      >
+                        <div className="col-span-5 sm:col-span-3">
+                          <input
+                            type="text"
+                            placeholder="Colour (e.g. Lilac)"
+                            value={v.color_name}
+                            onChange={(e) => updateVariantField(idx, 'color_name', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E6D9F5] bg-white text-xs"
+                          />
+                        </div>
+                        <div className="col-span-2 sm:col-span-1 flex items-center justify-center">
+                          <input
+                            type="color"
+                            title="Colour swatch"
+                            value={v.color_hex || '#B69AD8'}
+                            onChange={(e) => updateVariantField(idx, 'color_hex', e.target.value)}
+                            className="w-8 h-8 rounded-lg border border-[#E6D9F5] bg-white cursor-pointer p-0.5"
+                          />
+                        </div>
+                        <div className="col-span-5 sm:col-span-2">
+                          <input
+                            type="text"
+                            placeholder="Size (opt.)"
+                            value={v.size_label}
+                            onChange={(e) => updateVariantField(idx, 'size_label', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E6D9F5] bg-white text-xs"
+                          />
+                        </div>
+                        <div className="col-span-5 sm:col-span-3">
+                          <input
+                            type="number"
+                            min="1"
+                            step="0.01"
+                            placeholder="Price ₹ (base)"
+                            value={v.price_override_inr}
+                            onChange={(e) =>
+                              updateVariantField(idx, 'price_override_inr', e.target.value)
+                            }
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E6D9F5] bg-white text-xs"
+                          />
+                        </div>
+                        <div className="col-span-5 sm:col-span-2">
+                          <input
+                            type="number"
+                            min="0"
+                            placeholder="Stock"
+                            value={v.stock_quantity}
+                            onChange={(e) =>
+                              updateVariantField(idx, 'stock_quantity', e.target.value)
+                            }
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E6D9F5] bg-white text-xs"
+                          />
+                        </div>
+                        <div className="col-span-2 sm:col-span-1 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => removeVariantRow(idx)}
+                            title="Remove variant"
+                            className="p-1.5 rounded-full text-rose-600 hover:bg-rose-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -790,6 +917,30 @@ export default function AdminProductsTab({
                 </select>
               </div>
 
+              {(photoModalProduct.variants || []).length > 0 && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="text-xs font-semibold text-[#39313F]">
+                    Link to Variant / Colour:
+                  </label>
+                  <select
+                    value={uploadVariantId}
+                    onChange={(e) => setUploadVariantId(e.target.value)}
+                    className="px-3 py-1.5 rounded-full border border-[#E6D9F5] bg-white text-xs font-semibold"
+                  >
+                    <option value="">General Product Photo (All Colours)</option>
+                    {photoModalProduct.variants.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.color_name}
+                        {v.size_label ? ` (${v.size_label})` : ''}
+                        {Number(v.price_override_inr) > 0
+                          ? ` — ${formatINR(v.price_override_inr)}`
+                          : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <label className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#76529C] hover:bg-[#5B3D7B] text-white text-xs font-semibold cursor-pointer">
                 <Upload className="w-4 h-4" />
                 {uploading ? 'Uploading...' : 'Select Product Photos'}
@@ -804,7 +955,11 @@ export default function AdminProductsTab({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {(photoModalProduct.images || []).map((img) => (
+              {(photoModalProduct.images || []).map((img) => {
+                const linkedVariant = (photoModalProduct.variants || []).find(
+                  (v) => Number(v.id) === Number(img.variant_id)
+                );
+                return (
                 <div
                   key={img.id}
                   className="rounded-2xl border border-[#E6D9F5] overflow-hidden bg-white shadow-soft"
@@ -820,7 +975,53 @@ export default function AdminProductsTab({
                         Primary
                       </span>
                     )}
+                    {linkedVariant && (
+                      <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 border border-[#E6D9F5] text-[#39313F] text-[10px] font-semibold">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full border border-[#CBB4E6]"
+                          style={{ backgroundColor: linkedVariant.color_hex || '#B69AD8' }}
+                        />
+                        {linkedVariant.color_name}
+                      </span>
+                    )}
                   </div>
+                  {(photoModalProduct.variants || []).length > 0 && (
+                    <div className="px-2 pt-2">
+                      <select
+                        value={img.variant_id || ''}
+                        onChange={async (e) => {
+                          try {
+                            await apiRequest(
+                              `/api/admin/products/${photoModalProduct.id}/images/${img.id}/variant`,
+                              {
+                                method: 'PUT',
+                                token,
+                                body: { variant_id: e.target.value || null },
+                              }
+                            );
+                            await onRefresh();
+                            const refreshed = await apiRequest('/api/admin/products', { token });
+                            setPhotoModalProduct(
+                              (refreshed.products || []).find((p) => p.id === photoModalProduct.id) ||
+                                null
+                            );
+                            onNotice('Photo variant link updated.');
+                          } catch (err) {
+                            onError(err.message);
+                          }
+                        }}
+                        className="w-full px-2 py-1 rounded-lg border border-[#E6D9F5] bg-[#FAF6FF] text-[11px] font-medium"
+                      >
+                        <option value="">General photo</option>
+                        {photoModalProduct.variants.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.color_name}
+                            {v.size_label ? ` (${v.size_label})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   <div className="p-2 flex items-center justify-between text-xs">
                     <button
                       type="button"
@@ -858,7 +1059,8 @@ export default function AdminProductsTab({
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

@@ -117,6 +117,7 @@ export default function CheckoutPage() {
           order_channel: 'website',
           items: items.map((it) => ({
             product_id: it.product_id,
+            variant_id: it.variant_id || null,
             product_name: it.name,
             selected_color: it.selected_color,
             quantity: it.quantity,
@@ -418,7 +419,7 @@ export default function CheckoutPage() {
                 <div className="text-xs space-y-0.5">
                   <p className="font-bold text-sm text-[#39313F] flex items-center gap-1.5">
                     <Smartphone className="w-4 h-4 text-[#76529C]" />
-                    Direct UPI QR Payment ({storeConfig.upiId || '7983312467@ybl'})
+                    Direct UPI QR Payment
                   </p>
                   <p className="text-[#6E6278]">
                     Scan the unique order QR code using GPay, PhonePe, Paytm, or BHIM and submit your UTR.

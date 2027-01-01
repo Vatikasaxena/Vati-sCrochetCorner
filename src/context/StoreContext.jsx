@@ -10,7 +10,7 @@ const DEFAULT_CONFIG = {
   logoUrl: null,
   bannerUrl: null,
   whatsappNumber: BRAND.whatsappNumber,
-  upiId: '7983312467@ybl',
+  upiId: '',
   upiPayeeName: "Vati's Crochet Corner",
   shippingMode: 'free',
   shippingPercentage: 10,

@@ -91,11 +91,42 @@ export default function ProductDetailsPage() {
   const frameClass =
     activeImage?.display_style === 'white-bg' ? 'studio-frame-white' : 'studio-frame-lavender';
 
-  const maxStock = Math.max(0, Number(product.stock_quantity || 0));
-  const inStock = product.is_available && maxStock > 0;
+  const activeVariant =
+    product.variants?.find((v) => Number(v.id) === Number(selectedVariantId)) || null;
+  const maxStock = activeVariant
+    ? Math.max(
+        0,
+        Math.min(
+          Number(product.stock_quantity || 0),
+          Number(activeVariant.stock_quantity ?? product.stock_quantity ?? 0)
+        )
+      )
+    : Math.max(0, Number(product.stock_quantity || 0));
+  const inStock =
+    product.is_available &&
+    (!activeVariant || activeVariant.is_available !== false) &&
+    maxStock > 0;
   const mrp = Number(product.mrp_inr || product.compare_at_price_inr || 0);
-  const price = Number(product.price_inr || 0);
+  const variantOverridePrice = Number(activeVariant?.price_override_inr || 0);
+  const price = variantOverridePrice > 0 ? variantOverridePrice : Number(product.price_inr || 0);
   const discountPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+
+  const handleSelectVariant = (v) => {
+    setSelectedColor(v.color_name);
+    setSelectedVariantId(v.id);
+    const vStock = Math.max(
+      0,
+      Math.min(Number(product.stock_quantity || 0), Number(v.stock_quantity ?? product.stock_quantity ?? 0))
+    );
+    if (vStock > 0) setQuantity((q) => Math.min(q, vStock));
+    const linkedIdx = images.findIndex((img) => Number(img.variant_id) === Number(v.id));
+    if (linkedIdx >= 0) {
+      setActiveImageIndex(linkedIdx);
+    } else if (v.image_url) {
+      const urlIdx = images.findIndex((img) => img.image_url === v.image_url);
+      if (urlIdx >= 0) setActiveImageIndex(urlIdx);
+    }
+  };
 
   const productUrl = typeof window !== 'undefined' ? window.location.href : '';
   const whatsappUrl = buildWhatsAppLink(
@@ -278,35 +309,19 @@ export default function ProductDetailsPage() {
               <div className="flex flex-wrap gap-2.5">
                 {product.variants.map((v) => {
                   const active = selectedVariantId ? selectedVariantId === v.id : selectedColor === v.color_name;
-                  const productSpecs = [
-    product.size_label && { icon: Sparkles, label: 'Size / Set', value: product.size_label },
-    product.dimensions && { icon: Ruler, label: 'Dimensions', value: product.dimensions },
-    Number(product.weight_grams) > 0 && {
-      icon: Weight,
-      label: 'Weight',
-      value: `${product.weight_grams} g`,
-    },
-    product.material && { icon: Layers, label: 'Material', value: product.material },
-    product.care_instructions && {
-      icon: HeartHandshake,
-      label: 'Care',
-      value: product.care_instructions,
-    },
-  ].filter(Boolean);
+                  const vPrice = Number(v.price_override_inr || 0);
+                  const vOut = v.is_available === false || Number(v.stock_quantity ?? 1) <= 0;
 
-  return (
+                  return (
                     <button
                       key={v.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedColor(v.color_name);
-                        setSelectedVariantId(v.id);
-                      }}
+                      onClick={() => handleSelectVariant(v)}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
                         active
                           ? 'border-[#76529C] bg-[#F4EEFB] text-[#76529C] shadow-soft'
                           : 'border-[#E6D9F5] bg-white text-[#39313F] hover:bg-[#FAF6FF]'
-                      }`}
+                      } ${vOut ? 'opacity-55 line-through' : ''}`}
                     >
                       <span
                         className="w-4 h-4 rounded-full border border-[#CBB4E6]"
@@ -315,6 +330,7 @@ export default function ProductDetailsPage() {
                       <span>
                         {v.color_name}
                         {v.size_label ? ` (${v.size_label})` : ''}
+                        {vPrice > 0 ? ` • ${formatINR(vPrice)}` : ''}
                       </span>
                     </button>
                   );

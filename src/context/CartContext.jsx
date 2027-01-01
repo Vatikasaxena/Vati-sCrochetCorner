@@ -8,10 +8,24 @@ const CartContext = createContext(null);
 function mapServerCartItems(serverItems) {
   return (serverItems || []).map((row) => {
     const product = row.product || {};
+    const variant =
+      row.variant ||
+      product.variants?.find((v) => Number(v.id) === Number(row.variant_id)) ||
+      null;
     const primaryImage =
       product.images?.find((img) => img.is_primary)?.image_url ||
       product.images?.[0]?.image_url ||
       null;
+    const variantImage = variant
+      ? product.images?.find((img) => Number(img.variant_id) === Number(variant.id))?.image_url ||
+        variant.image_url ||
+        null
+      : null;
+    const overridePrice = Number(variant?.price_override_inr || 0);
+    const unitPrice = overridePrice > 0 ? overridePrice : Number(product.price_inr || 0);
+    const stockLimit = variant
+      ? Math.min(Number(product.stock_quantity || 0), Number(variant.stock_quantity ?? product.stock_quantity ?? 0))
+      : Number(product.stock_quantity || 0);
 
     return {
       id: row.id,
@@ -20,12 +34,12 @@ function mapServerCartItems(serverItems) {
       slug: product.slug,
       sku: product.sku,
       name: product.name,
-      price_inr: Number(product.price_inr || 0),
-      stock_quantity: Number(product.stock_quantity || 0),
-      size_label: product.size_label,
-      image_url: primaryImage,
-      variant_id: row.variant_id,
-      selected_color: row.selected_color || product.primary_color || 'As Shown',
+      price_inr: unitPrice,
+      stock_quantity: stockLimit,
+      size_label: variant?.size_label || product.size_label,
+      image_url: variantImage || primaryImage,
+      variant_id: variant?.id || row.variant_id || null,
+      selected_color: row.selected_color || variant?.color_name || product.primary_color || 'As Shown',
       quantity: Number(row.quantity || 1),
       custom_note: row.custom_note || '',
     };

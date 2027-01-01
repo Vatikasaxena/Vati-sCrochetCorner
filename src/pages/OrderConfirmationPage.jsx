@@ -6,8 +6,6 @@ import {
   MessageCircle,
   ArrowRight,
   PackageSearch,
-  Copy,
-  Check,
   Smartphone,
   Send,
   AlertTriangle,
@@ -26,7 +24,6 @@ export default function OrderConfirmationPage() {
   const paymentFailedMessage = state?.paymentFailedMessage || '';
 
   const [qrDataUrl, setQrDataUrl] = useState('');
-  const [copiedUpi, setCopiedUpi] = useState(false);
   const [utrInput, setUtrInput] = useState('');
   const [utrSaved, setUtrSaved] = useState(order?.upi_utr || '');
   const [utrSubmitting, setUtrSubmitting] = useState(false);
@@ -65,13 +62,6 @@ export default function OrderConfirmationPage() {
       </div>
     );
   }
-
-  const handleCopyUpi = () => {
-    if (!upiPayment?.upiId) return;
-    navigator.clipboard?.writeText(upiPayment.upiId);
-    setCopiedUpi(true);
-    setTimeout(() => setCopiedUpi(false), 2500);
-  };
 
   const handleSubmitUtr = async (e) => {
     e.preventDefault();
@@ -156,15 +146,7 @@ export default function OrderConfirmationPage() {
                 Amount: <span className="text-[#76529C]">{formatINR(upiPayment.amount)}</span>
               </p>
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E6D9F5] text-xs font-semibold text-[#39313F]">
-                <span>UPI ID: {upiPayment.upiId}</span>
-                <button
-                  type="button"
-                  onClick={handleCopyUpi}
-                  className="text-[#76529C] inline-flex items-center gap-1 hover:underline"
-                >
-                  {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedUpi ? 'Copied' : 'Copy'}
-                </button>
+                <span>Pay to: {upiPayment.payeeName || "Vati's Crochet Corner"}</span>
               </div>
             </div>
 

@@ -6,4 +6,4 @@ Disallow: /checkout
 Disallow: /delivery/
 Disallow: /order-confirmation/
 
-Sitemap: https://vatiscrochetcorner.vercel.app/sitemap.xml
+Sitemap: https://vatiscraftlab.in/sitemap.xml

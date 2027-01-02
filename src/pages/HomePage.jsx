@@ -92,8 +92,8 @@ export default function HomePage() {
             {
               '@type': 'Organization',
               name: config.brandName,
-              url: 'https://vatiscrochetcorner.vercel.app',
-              logo: 'https://vatiscrochetcorner.vercel.app/og-image.jpg',
+              url: 'https://vatiscraftlab.in',
+              logo: 'https://vatiscraftlab.in/og-image.jpg',
               email: config.social?.email,
               telephone: config.social?.phone ? `+91${config.social.phone}` : undefined,
               sameAs: [
@@ -105,10 +105,10 @@ export default function HomePage() {
             {
               '@type': 'WebSite',
               name: config.brandName,
-              url: 'https://vatiscrochetcorner.vercel.app',
+              url: 'https://vatiscraftlab.in',
               potentialAction: {
                 '@type': 'SearchAction',
-                target: 'https://vatiscrochetcorner.vercel.app/shop?search={search_term_string}',
+                target: 'https://vatiscraftlab.in/shop?search={search_term_string}',
                 'query-input': 'required name=search_term_string',
               },
             },

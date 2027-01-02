@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://vatiscrochetcorner.vercel.app').replace(/\/+$/, '');
+const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://vatiscraftlab.in').replace(/\/+$/, '');
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 const DEFAULT_DESCRIPTION =
   "Handmade With Love, Crafted With Care. Shop handmade crochet keychains, scrunchies, hair accessories, rubber bands, and custom crochet gifts from Vati's Crochet Corner.";

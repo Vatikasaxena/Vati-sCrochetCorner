@@ -73,7 +73,7 @@ export default function DeliveryPartnerPage() {
 
   return (
     <div className="max-w-lg mx-auto px-4 py-10">
-      <SEO title={`Delivery Task ${order.order_number}`} />
+      <SEO title={`Delivery Task ${order.order_number}`} noIndex />
 
       <div className="bg-white rounded-3xl border border-[#E6D9F5] p-6 sm:p-8 shadow-card space-y-6">
         <div className="flex items-center justify-between border-b border-[#E6D9F5] pb-4">

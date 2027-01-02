@@ -173,7 +173,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <SEO title="Admin Control Center" />
+      <SEO title="Admin Control Center" noIndex />
 
       <div className="rounded-3xl lavender-band-gradient border border-[#E6D9F5] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

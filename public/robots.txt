@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /delivery/
+Disallow: /order-confirmation/
 
-Sitemap: /sitemap.xml
+Sitemap: https://vatiscrochetcorner.vercel.app/sitemap.xml

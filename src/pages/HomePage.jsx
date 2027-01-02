@@ -86,6 +86,34 @@ export default function HomePage() {
         title="Handmade Crochet Keychains, Scrunchies & Hair Accessories"
         description={`${config.brandName} — ${config.tagline} Shop handmade crochet keychains, scrunchies, hair accessories, rubber bands, and custom crochet gifts in India.`}
         keywords="Handmade Crochet Products, Crochet Keychains, Handmade Scrunchies, Crochet Hair Accessories, Handmade Gifts India, Custom Crochet Gifts"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Organization',
+              name: config.brandName,
+              url: 'https://vatiscrochetcorner.vercel.app',
+              logo: 'https://vatiscrochetcorner.vercel.app/og-image.jpg',
+              email: config.social?.email,
+              telephone: config.social?.phone ? `+91${config.social.phone}` : undefined,
+              sameAs: [
+                config.social?.instagram,
+                config.social?.youtube,
+                config.social?.facebook,
+              ].filter(Boolean),
+            },
+            {
+              '@type': 'WebSite',
+              name: config.brandName,
+              url: 'https://vatiscrochetcorner.vercel.app',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: 'https://vatiscrochetcorner.vercel.app/shop?search={search_term_string}',
+                'query-input': 'required name=search_term_string',
+              },
+            },
+          ],
+        }}
       />
 
       {/* 1. Hero Section */}

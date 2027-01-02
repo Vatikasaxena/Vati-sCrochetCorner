@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 lavender-hero-gradient">
-      <SEO title="Admin Login" />
+      <SEO title="Admin Login" noIndex />
 
       <div className="w-full max-w-md bg-white rounded-3xl border border-[#E6D9F5] shadow-lavender p-8 space-y-6">
         <div className="text-center">

@@ -44,7 +44,7 @@ export default function OrderConfirmationPage() {
   if (!order) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
-        <SEO title={`Track Order ${orderNumber}`} />
+        <SEO title={`Track Order ${orderNumber}`} noIndex />
         <PackageSearch className="w-12 h-12 text-[#76529C] mx-auto" />
         <h1 className="font-display text-3xl font-bold text-[#39313F]">
           Verify Order #{orderNumber}
@@ -84,7 +84,7 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-      <SEO title={`Order ${order.order_number}`} />
+      <SEO title={`Order ${order.order_number}`} noIndex />
 
       <div className="bg-white rounded-3xl border border-[#E6D9F5] p-6 sm:p-10 shadow-card space-y-7">
         <div className="text-center">

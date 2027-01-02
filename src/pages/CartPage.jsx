@@ -32,7 +32,7 @@ export default function CartPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <SEO title="Shopping Cart" />
+      <SEO title="Shopping Cart" noIndex />
       <h1 className="font-display text-4xl font-bold text-[#39313F] mb-8">Your Shopping Cart</h1>
 
       {cartError && (

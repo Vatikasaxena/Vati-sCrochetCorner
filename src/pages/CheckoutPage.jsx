@@ -253,7 +253,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <SEO title="Guest Checkout" />
+      <SEO title="Guest Checkout" noIndex />
       <div className="mb-8">
         <span className="text-xs font-semibold uppercase tracking-widest text-[#76529C]">
           No Account Needed •{' '}

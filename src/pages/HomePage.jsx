@@ -90,10 +90,20 @@ export default function HomePage() {
           '@context': 'https://schema.org',
           '@graph': [
             {
-              '@type': 'Organization',
+              '@type': 'Store',
               name: config.brandName,
-              url: 'https://vatiscraftlab.in',
-              logo: 'https://vatiscraftlab.in/og-image.jpg',
+              alternateName: "Vati's Craft Lab",
+              url: 'https://www.vatiscraftlab.in',
+              image: 'https://www.vatiscraftlab.in/og-image.jpg',
+              logo: 'https://www.vatiscraftlab.in/og-image.jpg',
+              description:
+                'Handmade crochet keychains, ruffled scrunchies, floral hair accessories, gentle hair ties, and custom handmade gifts shipped across India.',
+              priceRange: '₹₹',
+              currenciesAccepted: 'INR',
+              address: {
+                '@type': 'PostalAddress',
+                addressCountry: 'IN',
+              },
               email: config.social?.email,
               telephone: config.social?.phone ? `+91${config.social.phone}` : undefined,
               sameAs: [
@@ -105,12 +115,41 @@ export default function HomePage() {
             {
               '@type': 'WebSite',
               name: config.brandName,
-              url: 'https://vatiscraftlab.in',
+              url: 'https://www.vatiscraftlab.in',
               potentialAction: {
                 '@type': 'SearchAction',
-                target: 'https://vatiscraftlab.in/shop?search={search_term_string}',
+                target: 'https://www.vatiscraftlab.in/shop?search={search_term_string}',
                 'query-input': 'required name=search_term_string',
               },
+            },
+            {
+              '@type': 'FAQPage',
+              mainEntity: [
+                {
+                  '@type': 'Question',
+                  name: "Where can I buy handmade crochet keychains, scrunchies, and gifts in India?",
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: "You can order 100% handmade crochet keychains, ruffled scrunchies, floral hair accessories, rubber bands, and gift sets directly from Vati's Crochet Corner at https://www.vatiscraftlab.in with pan-India delivery.",
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Do you accept custom crochet orders and bulk gifting?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Yes. Custom yarn colours, flower designs, sizes, and birthday/event gift hampers can be requested directly on product pages, via the Contact page, or on WhatsApp.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Do I need to create an account to place an order?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'No. We offer fast guest checkout with UPI online payment and live order tracking using your Order Number and mobile number.',
+                  },
+                },
+              ],
             },
           ],
         }}

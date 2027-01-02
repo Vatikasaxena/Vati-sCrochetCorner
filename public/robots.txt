@@ -6,4 +6,53 @@ Disallow: /checkout
 Disallow: /delivery/
 Disallow: /order-confirmation/
 
-Sitemap: https://vatiscraftlab.in/sitemap.xml
+# Explicitly allow AI search & citation crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /delivery/
+Disallow: /order-confirmation/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /delivery/
+Disallow: /order-confirmation/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /delivery/
+Disallow: /order-confirmation/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /delivery/
+Disallow: /order-confirmation/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /delivery/
+Disallow: /order-confirmation/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /delivery/
+Disallow: /order-confirmation/
+
+Sitemap: https://www.vatiscraftlab.in/sitemap.xml
